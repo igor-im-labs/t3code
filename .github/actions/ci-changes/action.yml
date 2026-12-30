@@ -49,6 +49,8 @@ runs:
           # so its first parent is the base branch and the diff is the PR's change.
           base=HEAD^1
           mode=()
+        elif [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+          decide --full
         else
           base=$BEFORE_SHA
           git fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$base" \

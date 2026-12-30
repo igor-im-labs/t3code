@@ -96,3 +96,7 @@ Correct outdated guidance in place. Most changes need no new docs.
 
 - Keep `docs/internals/` for durable decisions, cross-component constraints and traps the code can't explain. Link to source. Skip field lists, control flow, file catalogs and PR summaries. Comment only on a constraint the code cannot show (1–4 lines).
 - `docs/user/` helps users accomplish tasks. Maintainer runbooks belong in `docs/operations/`. Track work in issues or project items. Keep plans, research and scratch files outside the worktree.
+
+<!-- agent-steering:project-authorities -->
+Read `.aisteering/project.json` before status, tracker, architecture, build, deployment, validation-evidence, or handoff work. It is the authority configuration; any older `.aisteering/PROJECT.md` is preserved historical context. Follow the configured source and instructions; query current state when needed. Use `agent-steering project wizard` or `project configure` to change authorities and `project check` to verify local references. Missing configuration blocks authority-dependent work. Keep architecture maturity separate from delivery state.
+<!-- /agent-steering:project-authorities -->
