@@ -8,21 +8,21 @@ The managed `architecture-promotion` skill owns the current gate rubrics, mode c
 
 ## Architecture maturity
 
-| Maturity | Meaning |
-| --- | --- |
-| `hypothesis` | A falsifiable architectural claim and its thin scenario are recorded. |
-| `scenario-proven` | One timestamped passing evidence record proves the whole scenario through every required real seam. |
+| Maturity              | Meaning                                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `hypothesis`          | A falsifiable architectural claim and its thin scenario are recorded.                                            |
+| `scenario-proven`     | One timestamped passing evidence record proves the whole scenario through every required real seam.              |
 | `production-approved` | The scenario remains proved and security, failure behavior, migration, rollback, and observability are resolved. |
 
 Stages are cumulative and assessed on each call. The result may decrease when evidence changes. Git, work mode, task tracker, build, deployment, and runtime state do not determine it.
 
 ## Work modes
 
-| Mode | Meaning |
-| --- | --- |
-| `exploration` | Understand the problem, compare approaches, define claims, or analyze readiness. |
-| `experimentation` | Test a falsifiable claim through the smallest required real scenario and record the result. |
-| `production` | Make a production-approved result dependable and safe to operate under project authorities. |
+| Mode               | Meaning                                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `exploration`      | Understand the problem, compare approaches, define claims, or analyze readiness.                                       |
+| `experimentation`  | Test a falsifiable claim through the smallest required real scenario and record the result.                            |
+| `production`       | Make a production-approved result dependable and safe to operate under project authorities.                            |
 | `vibe-engineering` | Work free-wheeling and feedback-first from broad intent while keeping irreversible and production boundaries explicit. |
 
 Modes are not ranks and may change without changing maturity. No mode history is a maturity gate: experimentation is selected only when the current task is an experiment, and a scenario-proven architecture may use it again. Vibe-engineered work may be committed and reviewed, but must transition to production mode before deployment or critical-system dependence. Production mode requires `production-approved` maturity.
