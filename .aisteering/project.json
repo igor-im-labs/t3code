@@ -1,0 +1,44 @@
+{
+  "authorities": {
+    "architecture": {
+      "instructions": "Use the internal design documents indexed here and the repository AGENTS.md.",
+      "kind": "local",
+      "path": "docs/README.md"
+    },
+    "build": {
+      "instructions": "Use the development and local build procedures in this document.",
+      "kind": "local",
+      "path": "docs/operations/00_development.md"
+    },
+    "deployment": {
+      "instructions": "Use the release runbook and verify the active GitHub Actions workflow before changing deployment.",
+      "kind": "local",
+      "path": "docs/operations/03_release.md"
+    },
+    "handoff": {
+      "instructions": "Use the pull request and documentation sections for handoff.",
+      "kind": "local",
+      "path": "AGENTS.md"
+    },
+    "validation": {
+      "instructions": "Use this test guidance and the verification section in AGENTS.md.",
+      "kind": "local",
+      "path": "docs/internals/15_testing.md"
+    }
+  },
+  "repository": {
+    "identity": "igor-im-labs/t3code",
+    "integrationBranch": "main",
+    "provider": "github",
+    "remote": "origin"
+  },
+  "schemaVersion": 1,
+  "tracker": {
+    "provider": "github-issues",
+    "source": {
+      "instructions": "Use the issue guidance in CONTRIBUTING.md. Find current issues in the origin repository on GitHub.",
+      "kind": "local",
+      "path": "CONTRIBUTING.md"
+    }
+  }
+}

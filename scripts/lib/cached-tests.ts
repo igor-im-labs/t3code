@@ -76,6 +76,11 @@ export function matchesTestPath(file: string, filters: Array<string>) {
   );
 }
 
+export function excludeTestFiles(files: Array<string>, excluded: Array<string>) {
+  const excludedPaths = new Set(excluded);
+  return files.filter((file) => !excludedPaths.has(file));
+}
+
 // The request arrives as a file because Linux caps one environment string at 128 KiB, which the
 // checkout's full test list nearly fills.
 export function cachedTestTasks(

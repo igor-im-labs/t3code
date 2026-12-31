@@ -10,7 +10,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
-import { matchesTestPath, readRunSummary } from "./lib/cached-tests.ts";
+import { excludeTestFiles, matchesTestPath, readRunSummary } from "./lib/cached-tests.ts";
 import { shardedTestFiles } from "./lib/sharded-tests.ts";
 
 const root = NodePath.resolve(import.meta.dirname, "..");
@@ -23,12 +23,13 @@ const { values, positionals } = NodeUtil.parseArgs({
     shard: { type: "string" },
     "verify-hits": { type: "string", default: "0" },
     uncached: { type: "string", multiple: true, default: [] },
+    exclude: { type: "string", multiple: true, default: [] },
     help: { type: "boolean", short: "h" },
   },
 });
 if (values.help) {
   console.log(
-    "vp run test:cached [--group-size 1] [--concurrency 1] [--shard index/count] [--uncached file] [test files or directories]",
+    "vp run test:cached [--group-size 1] [--concurrency 1] [--shard index/count] [--uncached file] [--exclude file] [test files or directories]",
   );
   process.exit(0);
 }
@@ -63,7 +64,10 @@ if (values.shard) {
   if (rejected.length)
     throw new Error(`Discovered tests cannot be selected: ${rejected.join(", ")}`);
 }
-const files = [...new Set(candidates)].filter(isSelectable);
+const files = excludeTestFiles(
+  [...new Set(candidates)].filter(isSelectable),
+  values.exclude.map((file) => NodePath.relative(root, NodePath.resolve(file))),
+);
 if (files.length === 0) {
   console.error("No test files matched");
   process.exit(values.shard ? 0 : 1);
