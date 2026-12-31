@@ -9,6 +9,13 @@ For the fork integration workflow:
 - After the workflow reaches the default branch, dispatch `Sync upstream` on `main` and inspect its run and the resulting fork branch head. A scheduled run cannot be validated before it occurs.
 - Read back the repository security settings and CodeQL default setup state from the GitHub API after enabling them.
 
+For CI job selection:
+
+- Run `node .github/scripts/ci-changes.test.cjs` and `actionlint .github/workflows/ci.yml` before committing.
+- Run `.github/scripts/ci-changes.cjs --paths <NUL-separated-path-file>` with a policy-only change, an app change, and an unknown path. Inspect every gate.
+- Run the `ci-changes` composite action shell locally for `workflow_dispatch` and verify that it selects every job.
+- On a pull request, inspect `Changes`, `Check`, and the selected jobs. A PR with only policy or workflow changes must skip all app jobs. A push to `main` must run all jobs.
+
 Record project-specific automated commands and real-scenario procedures here before reporting implementation complete.
 
 After a clean checkout, run `agent-steering hydrate --profile all` with the explicit project and artifact-source inputs, then run `agent-steering doctor --project <absolute-project-root>`. Require zero findings before relying on locally installed guidance.

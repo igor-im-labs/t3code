@@ -193,6 +193,7 @@ jobs:
             vp run --filter @t3tools/issue-tracker-linear generate --check
           start "Check generated HTML preview assets" vp run html-render:generate --check
           start "Check i18n catalogs" vp run i18n:check
+          start "Check CI job selection" node .github/scripts/ci-changes.test.cjs
           # Files/dependencies are repo-wide; export checks cover clean workspaces only.
           start "Check unused code" vp run knip:check
           # Format, lint and type errors in one pass, with the Effect diagnostics.
@@ -558,11 +559,10 @@ jobs:
           suite: ${{ matrix.suite }}
 
       # `@t3tools/client-runtime#test` is remotely cached, so run the wire benchmark
-      # uncached whenever client-runtime is in scope so `Check` always gets its artifact.
-      # It also runs after a failed suite: a budget regression must still publish its numbers.
+      # uncached on full runs whenever client-runtime is in scope.
       - name: Measure client wire benchmark
         if: >-
-          !cancelled() && matrix.suite == 'packages' &&
+          !cancelled() && github.event_name != 'pull_request' && matrix.suite == 'packages' &&
           (needs.changes.outputs.test_packages == '' ||
           contains(needs.changes.outputs.test_packages, '@t3tools/client-runtime'))
         working-directory: packages/client-runtime
@@ -790,12 +790,22 @@ jobs:
           T3CODE_TRANSFER_BUDGET_SCENARIOS_PATH: ${{ runner.temp }}/thread-transfer-scenarios.json
           T3CODE_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/t3code-wire-benchmark.md
           T3CODE_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/wire-transfer-benchmark.json
-        # One process per file spends ~2s starting before its tests run; one file per vCPU overlaps that.
-        run: >-
-          vp run test:cached -- --shard ${{ matrix.shard }}/${{ strategy.job-total }} --concurrency 4
-          --uncached apps/server/benchmarks/transferBudgetV2.integration.test.ts
-          --uncached apps/server/benchmarks/wireTransferBenchmark.integration.test.ts
-          --verify-hits 1 apps/server
+        # PRs run server tests without the two measurement suites. Full runs measure both.
+        run: |
+          benchmarks=(
+            apps/server/benchmarks/transferBudgetV2.integration.test.ts
+            apps/server/benchmarks/wireTransferBenchmark.integration.test.ts
+          )
+          flags=()
+          for benchmark in "${benchmarks[@]}"; do
+            if [[ "${{ github.event_name }}" == pull_request ]]; then
+              flags+=(--exclude "$benchmark")
+            else
+              flags+=(--uncached "$benchmark")
+            fi
+          done
+          vp run test:cached -- --shard ${{ matrix.shard }}/${{ strategy.job-total }} --concurrency 4 \
+            "${flags[@]}" --verify-hits 1 apps/server
 
       - name: Save fork test results
         uses: ./.github/actions/fork-test-results
@@ -1072,15 +1082,14 @@ jobs:
                 or (.value.result == "skipped"
                   and (($renamed[.key] // [.key]) | all(.[]; $gates[.] == "false"))))' > /dev/null
 
-      # thread-transfer-report.yml reads these artifacts after CI, so a run whose
-      # server or client tests ran must have produced them. The list covers every attempt
+      # Full runs produce benchmark artifacts for thread-transfer-report.yml. The list covers every attempt
       # of this run, so rerunning only failed jobs still finds them.
       - name: Require transfer and wire measurements
         env:
           GH_TOKEN: ${{ github.token }}
-          SERVER_RAN: ${{ needs.test_server.result == 'success' && needs.changes.outputs.test_server != 'false' }}
+          SERVER_RAN: ${{ github.event_name != 'pull_request' && needs.test_server.result == 'success' && needs.changes.outputs.test_server != 'false' }}
           CLIENT_RAN: >-
-            ${{ needs.test.result == 'success' &&
+            ${{ github.event_name != 'pull_request' && needs.test.result == 'success' &&
             needs.changes.outputs.test != 'false' &&
             (needs.changes.outputs.test_packages == '' || contains(needs.changes.outputs.test_packages, '@t3tools/client-runtime')) }}
         run: |

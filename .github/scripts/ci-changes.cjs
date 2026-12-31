@@ -7,6 +7,10 @@ const root = path.resolve(__dirname, "../..");
 
 const INERT = [
   /^docs\//,
+  /^\.aisteering\//,
+  /^\.github\/workflows\//,
+  /^\.github\/actions\/ci-changes\//,
+  /^\.github\/scripts\/ci-changes(?:\.test)?\.cjs$/,
   /^\.(agents|cursor|vscode|devcontainer|macroscope|repos)\//,
   /^[^/]+\.md$/,
   /^LICENSE$/,
@@ -74,7 +78,9 @@ const TEST_ONLY_DEPS = {
 const BUILD_ONLY_DEPS = { t3: ["@t3tools/web"] };
 
 const MOBILE_NATIVE =
-  /^apps\/mobile\/.*\.(swift|kt|kts)$|^apps\/mobile\/(\.swiftlint\.yml|detekt\.yml|\.editorconfig|Brewfile)$|^scripts\/mobile-native-static-check\.ts$|^package\.json$|^\.github\/workflows\/ci\.yml$|^\.github\/scripts\/ci-changes\.cjs$|^\.github\/actions\/ci-changes\//s;
+  /^apps\/mobile\/.*\.(swift|kt|kts)$|^apps\/mobile\/(\.swiftlint\.yml|detekt\.yml|\.editorconfig|Brewfile)$|^scripts\/mobile-native-static-check\.ts$|^package\.json$/s;
+
+const RELEASE_WORKFLOWS = /^\.github\/workflows\/(release|release-desktop|publish-aur)\.yml$/;
 
 // Startup, migration, settlement, and sidebar paths that decide whether an upgraded user's
 // threads show after launch. Build runs scripts/smoke-desktop-app.ts for them, so they do not
@@ -257,9 +263,9 @@ function decide(files, packages, full) {
       test_web: has("@t3tools/web"),
       test_server: has("t3"),
       rust: everything || rust,
-      release_smoke: scriptsChanged,
-      ghostty: files === null || files.some((file) => GHOSTTY.test(file)),
-      mobile_native: files === null || files.some((file) => MOBILE_NATIVE.test(file)),
+      release_smoke: scriptsChanged || files?.some((file) => RELEASE_WORKFLOWS.test(file)),
+      ghostty: everything || files.some((file) => GHOSTTY.test(file)),
+      mobile_native: everything || files.some((file) => MOBILE_NATIVE.test(file)),
     },
   };
 }
